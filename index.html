@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🎓 TMS</h2>
+            <p>Training Management</p>
+        </div>
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <a href="#" class="nav-link" data-page="skill-gap">
+                <span class="icon">🎯</span> Skill Gap Tracking
+            </a>
+            <a href="#" class="nav-link" data-page="training-planner">
+                <span class="icon">📅</span> Training Planner
+            </a>
+            <a href="#" class="nav-link" data-page="training-execution">
+                <span class="icon">▶️</span> Training Execution
+            </a>
+            <a href="#" class="nav-link" data-page="certification">
+                <span class="icon">🏆</span> Certification
+            </a>
+            <a href="#" class="nav-link" data-page="impact-tracking">
+                <span class="icon">📈</span> Impact Tracking
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="page-title">Dashboard</h1>
+            <div class="user-info">
+                <span>👤 HR Admin</span>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <!-- Dashboard Filters -->
+            <div class="card dashboard-filters">
+                <h3>📊 Dashboard Filters</h3>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Department</label>
+                        <select id="dash-dept-filter" onchange="loadDashboard()">
+                            <option value="all">All Departments</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Role</label>
+                        <select id="dash-role-filter" onchange="loadDashboard()">
+                            <option value="all">All Roles</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Skill Category</label>
+                        <select id="dash-skill-filter" onchange="loadDashboard()">
+                            <option value="all">All Skills</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Date Range</label>
+                        <select id="dash-date-filter" onchange="loadDashboard()">
+                            <option value="all">All Time</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="180">Last 6 Months</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn btn-secondary" onclick="resetDashboardFilters()">🔄 Reset All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3 id="total-employees">0</h3>
+                        <p>Total Employees</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎓</div>
+                    <div class="stat-info">
+                        <h3 id="employees-trained">0</h3>
+                        <p>Employees Trained</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3 id="total-trainings">0</h3>
+                        <p>Total Trainings</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-highlight">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <h3 id="completion-rate">0%</h3>
+                        <p>Training Completion Rate</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-highlight">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-info">
+                        <h3 id="cert-pass-rate">0%</h3>
+                        <p>Certification Pass Rate</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="high-priority-gaps">0</h3>
+                        <p>High Priority Skill Gaps</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Priority Skill Gaps -->
+            <div class="card">
+                <h3>⚠️ High Priority Skill Gaps</h3>
+                <p style="color: #7f8c8d; margin-bottom: 15px;">Skills missing or weak in 3+ employees (requires immediate attention)</p>
+                <div id="high-priority-gaps-list"></div>
+            </div>
+
+            <!-- Training Completion Analysis -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>📊 Training Completion Breakdown</h3>
+                    <div id="completion-breakdown"></div>
+                </div>
+                <div class="card">
+                    <h3>🏆 Certification Performance</h3>
+                    <div id="certification-breakdown"></div>
+                </div>
+            </div>
+
+            <!-- Department-wise Analysis -->
+            <div class="card">
+                <h3>🏢 Department-wise Training Analysis</h3>
+                <div class="table-responsive">
+                    <table id="department-analysis-table">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Employees</th>
+                                <th>Trained</th>
+                                <th>Completion Rate</th>
+                                <th>Certified</th>
+                                <th>Avg Improvement</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="department-analysis-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Skill Category Analysis -->
+            <div class="card">
+                <h3>🎯 Skill Category Distribution</h3>
+                <div id="skill-category-chart"></div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <h3>📅 Recent Activity (Last 7 Days)</h3>
+                <div id="recent-activity"></div>
+            </div>
+        </div>
+
+        <!-- Skill Gap Tracking Page -->
+        <div id="skill-gap-page" class="page">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="showJobRoleForm()">➕ Add Job Role</button>
+                <button class="btn btn-secondary" onclick="showEmployeeSkillForm()">👤 Assess Employee Skills</button>
+            </div>
+
+            <!-- Job Roles Section -->
+            <div class="card">
+                <h3>Job Roles & Required Skills</h3>
+                <div id="job-roles-list"></div>
+            </div>
+
+            <!-- Employee Skills Section -->
+            <div class="card">
+                <h3>Employee Skill Assessment</h3>
+                <div id="employee-skills-table"></div>
+            </div>
+
+            <!-- Skill Gap Analysis -->
+            <div class="card">
+                <h3>Skill Gap Analysis</h3>
+                <div id="skill-gap-analysis"></div>
+            </div>
+        </div>
+
+        <!-- Training Planner Page -->
+        <div id="training-planner-page" class="page">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="showTrainingForm()">➕ Create New Training</button>
+            </div>
+
+            <div class="card">
+                <h3>Training Programs</h3>
+                <div class="filter-bar">
+                    <select id="training-status-filter" onchange="filterTrainings()">
+                        <option value="all">All Status</option>
+                        <option value="Planned">Planned</option>
+                        <option value="Ongoing">Ongoing</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <div id="trainings-list"></div>
+            </div>
+        </div>
+
+        <!-- Training Execution Page -->
+        <div id="training-execution-page" class="page">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="showEnrollParticipantForm()">➕ Enroll Participant</button>
+                <button class="btn btn-secondary" onclick="refreshExecutionView()">🔄 Refresh</button>
+            </div>
+
+            <!-- Active Trainings List -->
+            <div class="card">
+                <h3>Active & Ongoing Trainings</h3>
+                <div class="filter-bar">
+                    <select id="execution-status-filter" onchange="filterExecutionTrainings()">
+                        <option value="active">Active Trainings (Planned & Ongoing)</option>
+                        <option value="Planned">Planned Only</option>
+                        <option value="Ongoing">Ongoing Only</option>
+                        <option value="Completed">Completed</option>
+                        <option value="all">All Trainings</option>
+                    </select>
+                </div>
+                <div id="execution-trainings-list"></div>
+            </div>
+        </div>
+
+        <!-- Certification Page -->
+        <div id="certification-page" class="page">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="showCreateAssessmentForm()">📝 Create Assessment</button>
+                <button class="btn btn-secondary" onclick="showRecordScoreForm()">✅ Record Test Score</button>
+                <button class="btn btn-secondary" onclick="showExternalCertificateForm()">⬆️ Upload External Certificate</button>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3 id="total-assessments-count">0</h3>
+                        <p>Total Assessments</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <h3 id="total-passed">0</h3>
+                        <p>Passed</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-info">
+                        <h3 id="total-failed">0</h3>
+                        <p>Failed</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-info">
+                        <h3 id="certificates-issued">0</h3>
+                        <p>Certificates Issued</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessments List -->
+            <div class="card">
+                <h3>Training Assessments</h3>
+                <div class="filter-bar">
+                    <select id="assessment-filter" onchange="filterAssessments()">
+                        <option value="all">All Trainings</option>
+                    </select>
+                    <select id="level-filter" onchange="filterAssessments()">
+                        <option value="all">All Levels</option>
+                        <option value="Level 1">Level 1 (Quiz)</option>
+                        <option value="Level 2">Level 2 (Assignment)</option>
+                        <option value="Level 3">Level 3 (Project)</option>
+                    </select>
+                </div>
+                <div id="assessments-list"></div>
+            </div>
+
+            <!-- Test Results & Certificates -->
+            <div class="card">
+                <h3>Test Results & Certificates</h3>
+                <div class="filter-bar">
+                    <input type="text" id="cert-search" placeholder="🔍 Search by employee or training..." 
+                           onkeyup="filterCertificates()" style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; width: 300px;">
+                    <select id="result-status-filter" onchange="filterCertificates()">
+                        <option value="all">All Results</option>
+                        <option value="Pass">Passed</option>
+                        <option value="Fail">Failed</option>
+                        <option value="certified">Certified</option>
+                    </select>
+                </div>
+                <div id="test-results-list"></div>
+            </div>
+        </div>
+
+        <!-- Impact Tracking Page -->
+        <div id="impact-tracking-page" class="page">
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="showImpactAssessmentForm()">📊 Record Impact Assessment</button>
+                <button class="btn btn-secondary" onclick="refreshImpactView()">🔄 Refresh</button>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-info">
+                        <h3 id="total-impact-assessments">0</h3>
+                        <p>Total Assessments</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-highlight">
+                    <div class="stat-icon">⬆️</div>
+                    <div class="stat-info">
+                        <h3 id="avg-improvement">0%</h3>
+                        <p>Avg Improvement</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info">
+                        <h3 id="positive-impacts">0</h3>
+                        <p>Positive Impacts</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-info">
+                        <h3 id="top-training">N/A</h3>
+                        <p>Top Training</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card">
+                <h3>Filter Impact Reports</h3>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Training</label>
+                        <select id="impact-training-filter" onchange="filterImpactReports()">
+                            <option value="all">All Trainings</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Department</label>
+                        <select id="impact-dept-filter" onchange="filterImpactReports()">
+                            <option value="all">All Departments</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Improvement Type</label>
+                        <select id="impact-type-filter" onchange="filterImpactReports()">
+                            <option value="all">All</option>
+                            <option value="positive">Improved (>0%)</option>
+                            <option value="high">High Impact (>20%)</option>
+                            <option value="negative">Declined (<0%)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Reports List -->
+            <div class="card">
+                <h3>Training Impact Analysis</h3>
+                <div id="impact-reports-list"></div>
+            </div>
+
+            <!-- Training-wise Summary -->
+            <div class="card">
+                <h3>Training Performance Summary</h3>
+                <div id="training-summary-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Job Role Form -->
+    <div id="job-role-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('job-role-modal')">&times;</span>
+            <h2>Add Job Role</h2>
+            <form id="job-role-form" onsubmit="saveJobRole(event)">
+                <div class="form-group">
+                    <label>Job Role Name*</label>
+                    <input type="text" id="role-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Department*</label>
+                    <select id="role-department" required>
+                        <option value="">Select Department</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="HR">HR</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Operations">Operations</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Required Skills (comma-separated)*</label>
+                    <input type="text" id="role-skills" placeholder="e.g., Python, Leadership, Communication" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Role</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('job-role-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Employee Skill Assessment -->
+    <div id="employee-skill-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('employee-skill-modal')">&times;</span>
+            <h2>Assess Employee Skills</h2>
+            <form id="employee-skill-form" onsubmit="saveEmployeeSkills(event)">
+                <div class="form-group">
+                    <label>Employee Name*</label>
+                    <input type="text" id="emp-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Job Role*</label>
+                    <select id="emp-role" required onchange="loadRoleSkills()">
+                        <option value="">Select Role</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Department*</label>
+                    <input type="text" id="emp-department" readonly>
+                </div>
+                <div id="skills-assessment-container"></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Assessment</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('employee-skill-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Training Form -->
+    <div id="training-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('training-modal')">&times;</span>
+            <h2>Create Training Program</h2>
+            <form id="training-form" onsubmit="saveTraining(event)">
+                <div class="form-group">
+                    <label>Training Name*</label>
+                    <input type="text" id="training-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="training-desc" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category*</label>
+                        <select id="training-category" required>
+                            <option value="">Select Category</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Soft Skills">Soft Skills</option>
+                            <option value="Compliance">Compliance</option>
+                            <option value="Leadership">Leadership</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status*</label>
+                        <select id="training-status" required>
+                            <option value="Planned">Planned</option>
+                            <option value="Ongoing">Ongoing</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date*</label>
+                        <input type="date" id="training-start" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date*</label>
+                        <input type="date" id="training-end" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Trainer Name*</label>
+                        <input type="text" id="training-trainer" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Trainer Type*</label>
+                        <select id="training-trainer-type" required>
+                            <option value="Internal">Internal</option>
+                            <option value="External">External</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Target Skills (comma-separated)*</label>
+                    <input type="text" id="training-skills" placeholder="e.g., Python, Communication, Leadership" required>
+                </div>
+                <div class="form-group">
+                    <label>Max Participants</label>
+                    <input type="number" id="training-participants" value="20">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Training</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('training-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Enrolling Participant -->
+    <div id="enroll-participant-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('enroll-participant-modal')">&times;</span>
+            <h2>Enroll Participant in Training</h2>
+            <form id="enroll-participant-form" onsubmit="saveParticipantEnrollment(event)">
+                <div class="form-group">
+                    <label>Training Program*</label>
+                    <select id="enroll-training" required onchange="loadTrainingDetails()">
+                        <option value="">Select Training</option>
+                    </select>
+                </div>
+                <div id="training-details-summary" style="display:none; background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <p><strong>Trainer:</strong> <span id="training-trainer-name"></span></p>
+                    <p><strong>Dates:</strong> <span id="training-dates"></span></p>
+                    <p><strong>Status:</strong> <span id="training-status-badge"></span></p>
+                </div>
+                <div class="form-group">
+                    <label>Employee*</label>
+                    <select id="enroll-employee" required>
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Enrollment Date*</label>
+                    <input type="date" id="enroll-date" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Enroll Participant</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('enroll-participant-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Managing Attendance & Completion -->
+    <div id="manage-participant-modal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeModal('manage-participant-modal')">&times;</span>
+            <h2 id="manage-participant-title">Manage Training Participants</h2>
+            <input type="hidden" id="manage-training-id">
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="color: #2c3e50; margin-bottom: 10px;" id="manage-training-name"></h3>
+                <p style="color: #7f8c8d;"><strong>Trainer:</strong> <span id="manage-trainer"></span></p>
+                <p style="color: #7f8c8d;"><strong>Status:</strong> <span id="manage-status"></span></p>
+            </div>
+
+            <div class="form-actions" style="margin-bottom: 20px; border-bottom: 1px solid #e9ecef; padding-bottom: 15px;">
+                <button class="btn btn-primary" onclick="markAllPresent()">✅ Mark All Present</button>
+                <button class="btn btn-secondary" onclick="markAllAbsent()">❌ Mark All Absent</button>
+                <button class="btn btn-secondary" onclick="showAddSessionNotesForm()">📝 Add Session Notes</button>
+            </div>
+
+            <div id="participants-attendance-list"></div>
+
+            <div class="form-actions" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e9ecef;">
+                <button class="btn btn-primary" onclick="saveAllAttendance()">💾 Save All Changes</button>
+                <button class="btn btn-secondary" onclick="closeModal('manage-participant-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Session Notes & Recording -->
+    <div id="session-notes-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('session-notes-modal')">&times;</span>
+            <h2>Add Session Notes</h2>
+            <form id="session-notes-form" onsubmit="saveSessionNotes(event)">
+                <input type="hidden" id="notes-training-id">
+                <div class="form-group">
+                    <label>Session Date*</label>
+                    <input type="date" id="session-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Session Title*</label>
+                    <input type="text" id="session-title" placeholder="e.g., Day 1 - Introduction" required>
+                </div>
+                <div class="form-group">
+                    <label>Session Notes*</label>
+                    <textarea id="session-notes" rows="5" placeholder="What was covered in this session?" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Recording Link (Optional)</label>
+                    <input type="url" id="session-recording" placeholder="https://zoom.us/rec/... or YouTube link">
+                    <small style="color: #7f8c8d;">Paste the full URL to the recording</small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Session Notes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('session-notes-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Assessment Creation -->
+    <div id="assessment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('assessment-modal')">&times;</span>
+            <h2>Create Training Assessment</h2>
+            <form id="assessment-form" onsubmit="saveAssessment(event)">
+                <div class="form-group">
+                    <label>Training Program*</label>
+                    <select id="assessment-training" required>
+                        <option value="">Select Training</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assessment Name*</label>
+                    <input type="text" id="assessment-name" placeholder="e.g., Python Final Assessment" required>
+                </div>
+                <div class="form-group">
+                    <label>Certification Level*</label>
+                    <select id="assessment-level" required>
+                        <option value="">Select Level</option>
+                        <option value="Level 1">Level 1 - Quiz (MCQ/Short Answers)</option>
+                        <option value="Level 2">Level 2 - Assignment (Practical Task)</option>
+                        <option value="Level 3">Level 3 - Project (Comprehensive)</option>
+                    </select>
+                    <small style="color: #7f8c8d;">Level determines complexity and certificate type</small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Passing Score (%)*</label>
+                        <input type="number" id="assessment-passing" min="0" max="100" value="70" required>
+                        <small style="color: #7f8c8d;">Default: 70%</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Marks*</label>
+                        <input type="number" id="assessment-total" min="1" value="100" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="assessment-description" rows="3" placeholder="Brief description of what this assessment covers..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Assessment</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('assessment-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Recording Test Results -->
+    <div id="test-result-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('test-result-modal')">&times;</span>
+            <h2>Record Test Score</h2>
+            <form id="test-result-form" onsubmit="saveTestResult(event)">
+                <div class="form-group">
+                    <label>Select Assessment*</label>
+                    <select id="result-assessment" required onchange="loadAssessmentInfo()">
+                        <option value="">Select Assessment</option>
+                    </select>
+                </div>
+                <div id="assessment-info-summary" style="display:none; background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <p><strong>Training:</strong> <span id="info-training-name"></span></p>
+                    <p><strong>Level:</strong> <span id="info-level"></span></p>
+                    <p><strong>Passing Score:</strong> <span id="info-passing"></span>%</p>
+                    <p><strong>Total Marks:</strong> <span id="info-total"></span></p>
+                </div>
+                <div class="form-group">
+                    <label>Employee*</label>
+                    <select id="result-employee" required>
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Score Obtained*</label>
+                        <input type="number" id="result-score" min="0" required onkeyup="calculatePercentage()">
+                    </div>
+                    <div class="form-group">
+                        <label>Percentage</label>
+                        <input type="text" id="result-percentage" readonly style="background: #f8f9fa;">
+                    </div>
+                </div>
+                <div id="result-status-preview" style="display:none; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; font-weight: 600; font-size: 16px;"></div>
+                <div class="form-group">
+                    <label>Test Date*</label>
+                    <input type="date" id="result-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Remarks (Optional)</label>
+                    <textarea id="result-remarks" rows="2" placeholder="Any comments about performance..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Result</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('test-result-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for External Certificate Upload -->
+    <div id="certificate-upload-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('certificate-upload-modal')">&times;</span>
+            <h2>Upload External Certificate</h2>
+            <form id="certificate-upload-form" onsubmit="saveExternalCertificate(event)">
+                <div class="form-group">
+                    <label>Employee*</label>
+                    <select id="ext-cert-employee" required>
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Certificate Name*</label>
+                    <input type="text" id="ext-cert-name" placeholder="e.g., AWS Certified Solutions Architect" required>
+                </div>
+                <div class="form-group">
+                    <label>Certification Level*</label>
+                    <select id="ext-cert-level" required>
+                        <option value="Level 1">Level 1 - Basic</option>
+                        <option value="Level 2">Level 2 - Intermediate</option>
+                        <option value="Level 3">Level 3 - Advanced</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Issue Date*</label>
+                        <input type="date" id="ext-cert-issue-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="date" id="ext-cert-expiry-date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Certificate Number</label>
+                    <input type="text" id="ext-cert-number" placeholder="Optional">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Upload Certificate</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('certificate-upload-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Impact Assessment -->
+    <div id="impact-assessment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('impact-assessment-modal')">&times;</span>
+            <h2>Record Training Impact Assessment</h2>
+            <p style="color: #7f8c8d; margin-bottom: 20px;">Assess employee performance 30+ days after training completion</p>
+            <form id="impact-assessment-form" onsubmit="saveImpactAssessment(event)">
+                <div class="form-group">
+                    <label>Employee*</label>
+                    <select id="impact-employee" required onchange="loadEmployeeTrainings()">
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Training Completed*</label>
+                    <select id="impact-training" required>
+                        <option value="">Select Training</option>
+                    </select>
+                    <small style="color: #7f8c8d;">Only showing trainings this employee completed</small>
+                </div>
+                <div class="form-group">
+                    <label>Assessment Date*</label>
+                    <input type="date" id="impact-assessment-date" required>
+                    <small style="color: #7f8c8d;">Should be 30+ days after training completion</small>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <h4 style="color: #2c3e50; margin-bottom: 15px;">Performance Scores (1-10 scale)</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Before Training Score*</label>
+                            <input type="number" id="impact-before-score" min="1" max="10" step="0.5" required onkeyup="calculateImpact()">
+                            <small style="color: #7f8c8d;">Rate performance before training</small>
+                        </div>
+                        <div class="form-group">
+                            <label>After Training Score*</label>
+                            <input type="number" id="impact-after-score" min="1" max="10" step="0.5" required onkeyup="calculateImpact()">
+                            <small style="color: #7f8c8d;">Rate current performance</small>
+                        </div>
+                    </div>
+                    
+                    <div id="improvement-preview" style="display:none; margin-top: 15px; padding: 15px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 18px;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Manager Feedback*</label>
+                    <textarea id="impact-feedback" rows="4" placeholder="Describe observable improvements, changes in work quality, application of new skills..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Key Improvements (Optional)</label>
+                    <textarea id="impact-improvements" rows="3" placeholder="List specific improvements (e.g., faster task completion, better code quality, improved communication)"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Areas for Further Development (Optional)</label>
+                    <textarea id="impact-areas" rows="3" placeholder="What skills still need work?"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Impact Assessment</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('impact-assessment-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
